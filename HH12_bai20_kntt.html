@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hành trình giải cứu kim loại</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .transition-all { transition: all 0.3s ease; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <!-- Header -->
+    <div class="max-w-4xl w-full flex justify-between items-center mb-8 bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+        <div class="flex items-center gap-3">
+            <div class="p-2 bg-blue-100 rounded-lg">
+                <i data-lucide="beaker" class="w-6 h-6 text-blue-600"></i>
+            </div>
+            <h1 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                Hành Trình Giải Cứu Kim Loại
+            </h1>
+        </div>
+        <div id="game-stats" class="hidden flex items-center gap-6">
+            <div class="flex items-center gap-2">
+                <i data-lucide="award" class="w-5 h-5 text-yellow-500"></i>
+                <span id="display-score" class="font-bold text-lg">0</span>
+            </div>
+            <div class="hidden md:block h-2 w-32 bg-slate-100 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-blue-500 transition-all w-0"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Container -->
+    <div class="max-w-2xl w-full bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden min-h-[500px] flex flex-col relative">
+        
+        <!-- Màn hình bắt đầu -->
+        <div id="screen-start" class="flex-1 flex flex-col items-center justify-center p-12 text-center">
+            <div class="relative mb-8">
+                <div class="absolute -inset-4 bg-blue-100 rounded-full blur-xl opacity-50 animate-pulse"></div>
+                <div class="bg-white p-6 rounded-3xl shadow-lg relative border border-slate-50">
+                    <i data-lucide="globe" class="w-16 h-16 text-blue-600"></i>
+                </div>
+            </div>
+            <h2 class="text-3xl font-extrabold mb-4">Chào mừng nhà luyện kim!</h2>
+            <p class="text-slate-500 mb-8 max-w-sm">
+                Hãy cùng tham gia hành trình khám phá và giải cứu các kim loại quý. Danh pháp chuẩn IUPAC (Tiếng Anh).
+            </p>
+            <button onclick="startGame()" class="px-10 py-4 bg-blue-600 text-white rounded-2xl font-bold text-lg hover:bg-blue-700 transition-all hover:scale-105 shadow-lg shadow-blue-200">
+                Bắt Đầu Hành Trình
+            </button>
+        </div>
+
+        <!-- Màn hình Chơi game -->
+        <div id="screen-play" class="hidden flex-1 flex flex-col p-6 md:p-10">
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-3">
+                    <div id="round-icon-bg" class="p-2 bg-slate-100 rounded-xl">
+                        <i id="round-icon" data-lucide="zap" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p id="round-number" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Vòng 1</p>
+                        <h3 id="round-name" class="text-lg font-bold">Tên Vòng Chơi</h3>
+                    </div>
+                </div>
+                <div id="timer-box" class="flex items-center gap-2 px-3 py-1.5 rounded-full font-mono font-bold bg-slate-50 text-slate-600">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span id="timer-val">10</span>s
+                </div>
+            </div>
+
+            <div id="question-area" class="flex-1">
+                <!-- Nội dung câu hỏi sẽ render ở đây -->
+            </div>
+
+            <div id="feedback-area" class="hidden mt-6 p-4 rounded-2xl border">
+                <!-- Phản hồi đúng sai -->
+            </div>
+        </div>
+
+        <!-- Màn hình Kết quả -->
+        <div id="screen-result" class="hidden flex-1 flex flex-col p-8 md:p-12">
+            <div class="text-center mb-10">
+                <span id="rank-icon" class="text-6xl mb-4 block">🥇</span>
+                <h2 id="rank-title" class="text-3xl font-black mb-2">Bậc Thầy Kim Loại</h2>
+                <p class="text-slate-500 italic">"Kiến thức của bạn là vàng ròng!"</p>
+            </div>
+            <div class="bg-slate-50 rounded-3xl p-6 mb-8">
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-slate-500 font-bold uppercase tracking-widest text-xs">Tổng điểm</span>
+                    <span id="final-score" class="text-4xl font-black text-slate-800">0 / 100</span>
+                </div>
+                <div id="round-summary" class="space-y-4"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mt-auto">
+                <button onclick="startGame()" class="flex items-center justify-center gap-2 py-4 bg-slate-100 text-slate-800 rounded-2xl font-bold hover:bg-slate-200 transition-all">
+                    <i data-lucide="refresh-ccw" class="w-5 h-5"></i> Chơi lại
+                </button>
+                <button onclick="showReview()" class="flex items-center justify-center gap-2 py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
+                    <i data-lucide="book-open" class="w-5 h-5"></i> Ôn tập
+                </button>
+            </div>
+        </div>
+
+        <!-- Màn hình Ôn tập -->
+        <div id="screen-review" class="hidden flex-1 flex flex-col p-6 md:p-10 overflow-y-auto max-h-[600px]">
+            <button onclick="showResult()" class="flex items-center gap-2 text-slate-500 hover:text-slate-800 font-bold mb-6 transition-colors">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i> Trở về kết quả
+            </button>
+            <h2 class="text-2xl font-black mb-8">Tóm tắt Kiến thức</h2>
+            <div id="review-content" class="space-y-6"></div>
+        </div>
+    </div>
+
+    <p class="mt-8 text-slate-400 text-sm font-medium">Hỗ trợ học tập Hóa học 12 (Chuẩn GDPT 2018)</p>
+
+    <script>
+        // --- Dữ liệu trò chơi ---
+        const rounds = [
+            {
+                id: 1, name: "AI NHANH HƠN NÃO", icon: "zap", iconColor: "text-yellow-400", type: "MCQ_TIMED",
+                questions: [
+                    { q: "Kim loại nào sau đây thường tồn tại dạng đơn chất trong tự nhiên?", a: ["Iron (Sắt)", "Gold (Vàng)", "Aluminum (Nhôm)", "Sodium (Natri)"], correct: 1, explain: "Gold (Vàng) là kim loại kém hoạt động, thường tồn tại ở dạng đơn chất." },
+                    { q: "Thành phần chính của quặng Hematite đỏ là gì?", a: ["Fe₂O₃", "Fe₃O₄", "FeCO₃", "FeS₂"], correct: 0, explain: "Hematite đỏ chứa Iron(III) oxide (Fe₂O₃) khan." },
+                    { q: "Quặng Bauxite là nguyên liệu chính để sản xuất kim loại nào?", a: ["Magnesium (Magie)", "Copper (Đồng)", "Aluminum (Nhôm)", "Iron (Sắt)"], correct: 2, explain: "Bauxite (Al₂O₃·2H₂O) dùng để sản xuất Aluminum (Nhôm)." }
+                ]
+            },
+            {
+                id: 2, name: "GHÉP CẶP THẦN TỐC", icon: "layout-grid", iconColor: "text-blue-400", type: "MATCHING",
+                items: [
+                    { metal: "Aluminum (Nhôm)", ore: "Bauxite", formula: "Al₂O₃.2H₂O" },
+                    { metal: "Iron (Sắt)", ore: "Hematite", formula: "Fe₂O₃" },
+                    { metal: "Copper (Đồng)", ore: "Chalcopyrite", formula: "CuFeS₂" }
+                ]
+            },
+            {
+                id: 3, name: "AI LÀ NHÀ LUYỆN KIM", icon: "flame", iconColor: "text-orange-500", type: "MCQ",
+                questions: [
+                    { q: "Để điều chế Aluminum (Nhôm) từ quặng bauxite, ta dùng phương pháp nào?", a: ["Nhiệt luyện", "Thủy luyện", "Điện phân nóng chảy", "Điện phân dung dịch"], correct: 2, explain: "Aluminum là kim loại mạnh, chỉ có thể điều chế bằng điện phân nóng chảy Al₂O₃." },
+                    { q: "Trong công nghiệp, Iron (Sắt) thường được sản xuất bằng phương pháp nào?", a: ["Nhiệt luyện", "Thủy luyện", "Điện phân nóng chảy", "Điện phân dung dịch"], correct: 0, explain: "Dùng CO khử Iron(III) oxide ở nhiệt độ cao (Lò cao)." }
+                ]
+            },
+            {
+                id: 4, name: "GIẢI MÃ PHẢN ỨNG", icon: "beaker", iconColor: "text-purple-400", type: "MCQ",
+                questions: [
+                    { q: "Trong điện phân MgCl₂ nóng chảy, tại anode (+) xảy ra quá trình?", a: ["Khử Mg²⁺", "Oxy hóa Mg", "Oxy hóa Cl⁻", "Khử Cl₂"], correct: 2, explain: "Anode là cực dương, thu hút anion Cl⁻ đến để nhường e (oxy hóa) tạo khí Chlorine (Cl₂)." },
+                    { q: "Phản ứng: Fe₂O₃ + 3CO → 2Fe + 3CO₂ thuộc phương pháp nào?", a: ["Thủy luyện", "Nhiệt luyện", "Điện phân", "Trao đổi"], correct: 1, explain: "Đây là phương pháp nhiệt luyện, dùng chất khử (CO) ở nhiệt độ cao." }
+                ]
+            },
+            {
+                id: 5, name: "NHÀ KHOA HỌC XANH", icon: "recycle", iconColor: "text-green-500", type: "MCQ",
+                questions: [
+                    { q: "Việc tái chế Aluminum (Nhôm) tiết kiệm bao nhiêu năng lượng so với sản xuất mới?", a: ["20%", "50%", "75%", "95%"], correct: 3, explain: "Tái chế Aluminum cực kỳ hiệu quả, tiết kiệm tới 95% năng lượng." },
+                    { q: "Kim loại nào thường được tái chế nhiều nhất từ lon nước?", a: ["Iron (Sắt)", "Aluminum (Nhôm)", "Copper (Đồng)", "Zinc (Kẽm)"], correct: 1, explain: "Lon nước chủ yếu làm từ Aluminum." }
+                ]
+            }
+        ];
+
+        const knowledgeBase = [
+            { title: "Kim loại trong tự nhiên", content: "Đa số kim loại tồn tại dạng hợp chất (oxide, muối). Gold, Platinum tồn tại dạng đơn chất." },
+            { title: "Quặng quan trọng", content: "Bauxite (Al₂O₃·2H₂O), Hematite (Fe₂O₃), Chalcopyrite (CuFeS₂)." },
+            { title: "Phương pháp tách", content: "Điện phân nóng chảy (KL mạnh), Nhiệt luyện (KL trung bình/yếu), Thủy luyện (KL yếu)." }
+        ];
+
+        // --- Biến trạng thái ---
+        let currentRoundIdx = 0;
+        let currentQuestIdx = 0;
+        let score = 0;
+        let timeLeft = 10;
+        let timerInterval = null;
+        let roundScores = [0, 0, 0, 0, 0];
+        let feedbackShown = false;
+
+        // --- Hàm điều khiển ---
+        function startGame() {
+            currentRoundIdx = 0;
+            currentQuestIdx = 0;
+            score = 0;
+            roundScores = [0, 0, 0, 0, 0];
+            switchScreen('screen-play');
+            document.getElementById('game-stats').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function switchScreen(screenId) {
+            ['screen-start', 'screen-play', 'screen-result', 'screen-review'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function loadQuestion() {
+            feedbackShown = false;
+            document.getElementById('feedback-area').classList.add('hidden');
+            const round = rounds[currentRoundIdx];
+            
+            // Update UI Header
+            document.getElementById('round-number').innerText = `Vòng ${round.id}`;
+            document.getElementById('round-name').innerText = round.name;
+            const iconEl = document.getElementById('round-icon');
+            iconEl.setAttribute('data-lucide', round.icon);
+            iconEl.className = `w-6 h-6 ${round.iconColor}`;
+            
+            // Progress
+            const totalSteps = 12; // Ước tính
+            const currentStep = (currentRoundIdx * 2) + currentQuestIdx;
+            document.getElementById('progress-bar').style.width = `${(currentStep / totalSteps) * 100}%`;
+            document.getElementById('display-score').innerText = Math.round(score);
+
+            const area = document.getElementById('question-area');
+            area.innerHTML = '';
+
+            if (round.type === 'MATCHING') {
+                document.getElementById('timer-box').classList.add('invisible');
+                area.innerHTML = `
+                    <div class="space-y-4">
+                        <p class="text-center italic text-slate-500 mb-6">Hãy ghi nhớ các cặp Kim loại - Quặng - Công thức dưới đây</p>
+                        <div class="grid grid-cols-1 gap-3">
+                            ${round.items.map(item => `
+                                <div class="flex flex-wrap items-center justify-center gap-2 p-3 bg-blue-50 border border-blue-100 rounded-2xl text-sm">
+                                    <span class="px-2 py-1 bg-white rounded-lg font-bold shadow-sm">${item.metal}</span>
+                                    <i data-lucide="chevron-right" class="w-4 h-4 text-blue-300"></i>
+                                    <span class="px-2 py-1 bg-white rounded-lg font-bold shadow-sm">${item.ore}</span>
+                                    <i data-lucide="chevron-right" class="w-4 h-4 text-blue-300"></i>
+                                    <span class="px-2 py-1 bg-white rounded-lg font-bold shadow-sm text-blue-600">${item.formula}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button onclick="handleAnswer(0)" class="w-full mt-6 py-4 bg-slate-800 text-white rounded-2xl font-bold hover:bg-slate-900 transition-all">
+                            Tôi đã nhớ kỹ! Tiếp tục
+                        </button>
+                    </div>
+                `;
+            } else {
+                document.getElementById('timer-box').classList.remove('invisible');
+                const q = round.questions[currentQuestIdx];
+                area.innerHTML = `
+                    <h4 class="text-xl font-semibold mb-8">${q.q}</h4>
+                    <div class="grid grid-cols-1 gap-3">
+                        ${q.a.map((choice, i) => `
+                            <button onclick="handleAnswer(${i})" id="btn-ans-${i}" class="p-5 text-left rounded-2xl border-2 border-slate-100 hover:border-blue-500 hover:bg-blue-50 transition-all font-medium flex justify-between items-center group">
+                                ${choice}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                
+                if (round.type === 'MCQ_TIMED') {
+                    startTimer();
+                } else {
+                    stopTimer();
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function startTimer() {
+            timeLeft = 10;
+            document.getElementById('timer-val').innerText = timeLeft;
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-val').innerText = timeLeft;
+                if (timeLeft <= 3) {
+                    document.getElementById('timer-box').classList.add('text-red-500', 'bg-red-50');
+                } else {
+                    document.getElementById('timer-box').classList.remove('text-red-500', 'bg-red-50');
+                }
+                if (timeLeft <= 0) {
+                    handleAnswer(-1);
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function handleAnswer(index) {
+            if (feedbackShown) return;
+            stopTimer();
+
+            const round = rounds[currentRoundIdx];
+            
+            if (round.type === 'MATCHING') {
+                score += 20;
+                roundScores[currentRoundIdx] = 3;
+                nextStep();
+                return;
+            }
+
+            feedbackShown = true;
+            const q = round.questions[currentQuestIdx];
+            const isCorrect = index === q.correct;
+
+            if (isCorrect) {
+                score += (100 / 11);
+                roundScores[currentRoundIdx]++;
+            }
+
+            // Show Feedback
+            const feedbackArea = document.getElementById('feedback-area');
+            feedbackArea.classList.remove('hidden');
+            feedbackArea.className = `mt-6 p-4 rounded-2xl border ${isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`;
+            feedbackArea.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <i data-lucide="${isCorrect ? 'check-circle-2' : 'x-circle'}" class="w-5 h-5 ${isCorrect ? 'text-green-600' : 'text-red-600'} mt-1"></i>
+                    <div>
+                        <p class="font-bold ${isCorrect ? 'text-green-700' : 'text-red-700'}">${isCorrect ? 'Chính xác!' : 'Chưa đúng rồi!'}</p>
+                        <p class="text-sm text-slate-600 mt-1">${q.explain}</p>
+                        <button onclick="nextStep()" class="mt-4 flex items-center gap-2 px-6 py-2 bg-slate-800 text-white rounded-xl text-sm font-bold hover:bg-slate-900 transition-all">
+                            Tiếp theo <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Highlight buttons
+            q.a.forEach((_, i) => {
+                const btn = document.getElementById(`btn-ans-${i}`);
+                if (i === q.correct) {
+                    btn.classList.add('border-green-500', 'bg-green-50');
+                } else if (i === index) {
+                    btn.classList.add('border-red-500', 'bg-red-50');
+                }
+                btn.disabled = true;
+            });
+            lucide.createIcons();
+        }
+
+        function nextStep() {
+            const round = rounds[currentRoundIdx];
+            if (round.questions && currentQuestIdx < round.questions.length - 1) {
+                currentQuestIdx++;
+                loadQuestion();
+            } else {
+                if (currentRoundIdx < rounds.length - 1) {
+                    currentRoundIdx++;
+                    currentQuestIdx = 0;
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }
+        }
+
+        function showResult() {
+            switchScreen('screen-result');
+            const finalScore = Math.round(score);
+            document.getElementById('final-score').innerText = `${finalScore} / 100`;
+            
+            let rank = { title: "Nhà Học Việc Kim Loại", icon: "🥉", color: "text-amber-600" };
+            if (finalScore >= 90) rank = { title: "Bậc Thầy Kim Loại", icon: "🥇", color: "text-yellow-500" };
+            else if (finalScore >= 70) rank = { title: "Kỹ Sư Luyện Kim", icon: "🥈", color: "text-slate-400" };
+
+            document.getElementById('rank-icon').innerText = rank.icon;
+            document.getElementById('rank-title').innerText = rank.title;
+            document.getElementById('rank-title').className = `text-3xl font-black mb-2 ${rank.color}`;
+
+            const summary = document.getElementById('round-summary');
+            summary.innerHTML = rounds.map((r, i) => `
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-slate-600 flex items-center gap-2">
+                        <i data-lucide="${r.icon}" class="w-4 h-4"></i> ${r.name}
+                    </span>
+                    <span class="font-bold text-slate-800">${roundScores[i]} hoàn thành</span>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function showReview() {
+            switchScreen('screen-review');
+            const content = document.getElementById('review-content');
+            content.innerHTML = knowledgeBase.map(k => `
+                <div class="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm">
+                    <h4 class="font-bold text-blue-600 mb-2">${k.title}</h4>
+                    <p class="text-slate-600 text-sm leading-relaxed">${k.content}</p>
+                </div>
+            `).join('');
+        }
+
+        // Initialize icons
+        window.onload = () => {
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
